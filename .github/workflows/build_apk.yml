@@ -19,23 +19,19 @@ jobs:
           distribution: 'temurin'
 
       - name: Install build dependencies
-        run: sudo apt-get update && sudo apt-get install -y ninja-build cmake nasm pkg-config
-
-      - name: Setup vcpkg
-        run: |
-          if [ -d "external/vcpkg" ] && [ -f "external/vcpkg/bootstrap-vcpkg.sh" ]; then
-            ./external/vcpkg/bootstrap-vcpkg.sh -disableMetrics
-            echo "VCPKG_ROOT=$GITHUB_WORKSPACE/external/vcpkg" >> $GITHUB_ENV
-          elif [ -n "$VCPKG_INSTALLATION_ROOT" ]; then
-            echo "VCPKG_ROOT=$VCPKG_INSTALLATION_ROOT" >> $GITHUB_ENV
-          else
-            git clone https://github.com $HOME/vcpkg
-            $HOME/vcpkg/bootstrap-vcpkg.sh -disableMetrics
-            echo "VCPKG_ROOT=$HOME/vcpkg" >> $GITHUB_ENV
-          fi
+        run: sudo apt-get update && sudo apt-get install -y ninja-build cmake nasm pkg-config libboost-all-dev autoconf automake libtool
 
       - name: Accept Android SDK Licenses
         run: yes | $ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager --licenses || true
+
+      - name: Setup vcpkg and install Android dependencies
+        run: |
+          export ANDROID_NDK_HOME=$ANDROID_HOME/ndk/26.3.11579264
+          echo "ANDROID_NDK_HOME=$ANDROID_NDK_HOME" >> $GITHUB_ENV
+          if [ -n "$VCPKG_INSTALLATION_ROOT" ]; then
+            echo "VCPKG_ROOT=$VCPKG_INSTALLATION_ROOT" >> $GITHUB_ENV
+            $VCPKG_INSTALLATION_ROOT/vcpkg install boost-filesystem boost-program-options boost-system boost-variant boost-icl boost-scope-exit boost-spirit --triplet=arm64-android
+          fi
 
       - name: Build Debug APK
         run: |
