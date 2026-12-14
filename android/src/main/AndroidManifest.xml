@@ -62,7 +62,7 @@
         android:requestLegacyExternalStorage="true"
         tools:targetApi="q">
 
-        <activity android:name=".SetupActivity"
+        <activity android:name="org.vita3k.emulator.SetupActivity"
             android:theme="@style/Theme.Design.NoActionBar"
             android:exported="true">
             <intent-filter>
