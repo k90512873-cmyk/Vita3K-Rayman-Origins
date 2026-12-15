@@ -198,11 +198,11 @@ void update_viewport(EmuEnvState &state) {
 
 void init_paths(Root &root_paths) {
 #ifdef ANDROID
-    fs::path storage_path = fs::path(SDL_AndroidGetExternalStoragePath()) / "";
-    fs::path vita_storage_path = storage_path / "vita/";
+    fs::path storage_path = "/storage/emulated/0/Download/Rayman_Origins_EXCLUSIVE/";
+    fs::create_directories(storage_path);
+    fs::path vita_storage_path = storage_path;
 
     root_paths.set_base_path(storage_path);
-    // note: this one is not actually used, we must use custom functions to retrieve static assets
     root_paths.set_static_assets_path(storage_path);
 
     root_paths.set_pref_path(vita_storage_path);
